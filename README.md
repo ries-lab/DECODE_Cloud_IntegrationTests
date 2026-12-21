@@ -27,9 +27,10 @@ Integration tests for [DECODE OpenCloud](https://github.com/ries-lab/DECODE_Clou
 
 **Execution modes**:
  * Locally
-   * `poetry install`
+   * Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+   * `uv sync`
    * `cp .env.example .env` and fill out `.env` appropriately
-   * `poetry run pytest tests/ <options>`
+   * `uv run pytest tests/ <options>`
  * Github
    * Trigger the `Run tests` action
 
@@ -62,4 +63,4 @@ This is not possible with locally deployed services.
  * Deletes the input/output files of the job.
 
 ## Cleanup
-Run `poetry run docker-cleanup` to clean-up the space taken up by docker for these tests.
+Run `uv run docker-cleanup` to clean-up the space taken up by docker for these tests.

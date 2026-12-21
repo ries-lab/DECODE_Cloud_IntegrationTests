@@ -4,8 +4,6 @@ services:
     pull_policy: build
     build:
       context: ${USERFACING_API_PATH:-../DECODE_Cloud_UserAPI}
-      args:
-        PYTHON_VERSION: 3.11.10
     restart: no
     network_mode: host
     ports:
@@ -32,8 +30,6 @@ services:
     pull_policy: build
     build:
       context: ${WORKERFACING_API_PATH:-../DECODE_Cloud_WorkerAPI}
-      args:
-        PYTHON_VERSION: 3.11.10
     restart: no
     network_mode: host
     ports:
@@ -77,8 +73,6 @@ services:
     pull_policy: build
     build:
       context: ${JOB_FETCHER_PATH:-../DECODE_Cloud_JobFetcher}
-      args:
-        PYTHON_VERSION: 3.11.13
     restart: no
     network_mode: host
     volumes:

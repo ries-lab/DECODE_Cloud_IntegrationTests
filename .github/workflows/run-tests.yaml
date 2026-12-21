@@ -46,15 +46,11 @@ jobs:
         timeout-minutes: 240
         steps:
             - uses: actions/checkout@v4
-            - uses: actions/setup-python@v5
+            - uses: astral-sh/setup-uv@v7
               with:
-                python-version: '3.11'
-            - name: Install poetry
-              run: |
-                POETRY_VERSION=$(grep -E '^requires-poetry = ' pyproject.toml | sed -E 's/requires-poetry = "(.*)"/\1/')
-                pip install poetry==$POETRY_VERSION
+                enable-cache: true
             - name: Install dependencies
-              run: poetry install
+              run: uv sync --locked
             - name: Clone repositories and checkout branches
               if: ${{ github.event.inputs.environment == 'local' }}
               run: |
@@ -118,4 +114,4 @@ jobs:
                 echo "**GPU enabled**: \`$GPU_ENABLED\`" >> $GITHUB_STEP_SUMMARY
                 echo "**Cloud worker**: \`$CLOUD_ENABLED\`" >> $GITHUB_STEP_SUMMARY
 
-                poetry run pytest tests/ $ENVIRONMENT $CLOUD $GPU
+                uv run pytest tests/ $ENVIRONMENT $CLOUD $GPU

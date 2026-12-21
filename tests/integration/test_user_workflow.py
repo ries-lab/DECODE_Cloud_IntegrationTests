@@ -48,7 +48,7 @@ class _TestApplicationWorkflow(abc.ABC):
 
     @pytest.fixture(scope="class")
     def experiment_unique_id(self) -> str:
-        return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
+        return datetime.datetime.now(datetime.UTC).strftime("%Y%m%d_%H%M%S")
 
     @pytest.fixture(scope="class")
     def job_name(self, experiment_unique_id: str) -> str:
@@ -99,10 +99,11 @@ class _TestApplicationWorkflow(abc.ABC):
             headers=headers,
         )
         resp.raise_for_status()
-        resp = requests.request(
-            **resp.json(),
-            files={"file": (os.path.split(local_path)[-1], open(local_path, "rb"))},
-        )
+        with open(local_path, "rb") as local_file:
+            resp = requests.request(
+                **resp.json(),
+                files={"file": (os.path.split(local_path)[-1], local_file)},
+            )
         resp.raise_for_status()
 
     def download_file(
@@ -131,10 +132,10 @@ class _TestApplicationWorkflow(abc.ABC):
         sleep_time: int = 30,
         timeout: int = 10 * 60,
     ) -> None:
-        t_start = datetime.datetime.now(datetime.timezone.utc)
-        while datetime.datetime.now(
-            datetime.timezone.utc
-        ) - t_start < datetime.timedelta(seconds=timeout):
+        t_start = datetime.datetime.now(datetime.UTC)
+        while datetime.datetime.now(datetime.UTC) - t_start < datetime.timedelta(
+            seconds=timeout
+        ):
             if self.get_status(api_url, job_id, headers) == status:
                 return
             time.sleep(sleep_time)
@@ -315,9 +316,8 @@ class TestDecodeStableWorkflow(_TestApplicationWorkflow):
     ) -> list[ApplicationFile]:
         zip_url = "https://oc.embl.de/index.php/s/Abn8nSMlOqvKeHC/download"
         tmpdir = tmp_path_factory.mktemp("decode_stable")
-        with urlopen(zip_url) as zipresp:
-            with ZipFile(BytesIO(zipresp.read())) as zfile:
-                zfile.extractall(tmpdir)
+        with urlopen(zip_url) as zipresp, ZipFile(BytesIO(zipresp.read())) as zfile:
+            zfile.extractall(tmpdir)
         base_dir = tmpdir / "decode_cloud_train_experimental"
 
         calib_path = base_dir / "spline_calibration_3dcal.mat"
@@ -361,11 +361,10 @@ class TestDecodeStableWorkflow(_TestApplicationWorkflow):
         )
         resp.raise_for_status()
         paths = [f["path"] for f in resp.json()]
-        path = [p for p in paths if "param_run_in.yaml" in p][0]
+        path = next(p for p in paths if "param_run_in.yaml" in p)
         content = self.download_file(environment.userfacing_api_url, path, headers)
-        assert (
-            yaml.safe_load(content)["Camera"]["baseline"]
-            == yaml.safe_load(open(input_files[0].local_path))["Camera"]["baseline"]
-        )
+        with open(input_files[0].local_path) as config_file:
+            baseline = yaml.safe_load(config_file)["Camera"]["baseline"]
+        assert yaml.safe_load(content)["Camera"]["baseline"] == baseline
         model_paths = [p for p in paths if os.path.splitext(p)[-1] == ".pt"]
         assert len(model_paths) >= 1
