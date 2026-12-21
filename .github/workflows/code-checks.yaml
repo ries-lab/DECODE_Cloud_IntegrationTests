@@ -14,18 +14,14 @@ jobs:
     timeout-minutes: 10
     steps:
     - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
+    - uses: astral-sh/setup-uv@v7
       with:
-        python-version: '3.11.10'
-    - name: Install poetry
-      run: |
-        POETRY_VERSION=$(grep -E '^requires-poetry = ' pyproject.toml | sed -E 's/requires-poetry = "(.*)"/\1/')
-        pip install poetry==$POETRY_VERSION
+        enable-cache: true
     - name: Install dependencies
-      run: poetry install
+      run: uv sync --locked
     - name: Ruff check
-      run: poetry run ruff check .
+      run: uv run ruff check .
     - name: Ruff format check
-      run: poetry run ruff format --check .
+      run: uv run ruff format --check .
     - name: Mypy check
-      run: poetry run mypy .
+      run: uv run mypy .

@@ -1,7 +1,8 @@
 import dataclasses
 import os
 import time
-from typing import Any, Generator, cast
+from collections.abc import Generator
+from typing import Any, cast
 
 import boto3
 import dotenv
@@ -18,7 +19,7 @@ class Environment:
 
 
 @pytest.fixture(scope="session", autouse=True)
-def environment(pytestconfig: pytest.Config) -> Generator[Environment, Any, None]:
+def environment(pytestconfig: pytest.Config) -> Generator[Environment, Any]:
     local = pytestconfig.getoption("local")
     dev = pytestconfig.getoption("dev")
     prod = pytestconfig.getoption("prod")
